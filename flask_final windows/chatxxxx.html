@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Alumni Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e5ddd5;
+            margin: 0;
+            padding: 0;
+        }
+        .chat-container {
+            width: 400px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0px 0px 10px gray;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            background: #075e54;
+            color: white;
+            padding: 10px;
+            font-size: 18px;
+        }
+        .chat-box {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #ece5dd;
+        }
+        .message {
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+        .user {
+            background: #dcf8c6;
+            align-self: flex-end;
+        }
+        .bot {
+            background: white;
+            align-self: flex-start;
+        }
+        .chat-input-container {
+            display: flex;
+            padding: 10px;
+            background: #f0f0f0;
+        }
+        .chat-input-container input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 20px;
+        }
+        .chat-input-container button {
+            padding: 10px 15px;
+            margin-left: 5px;
+            border: none;
+            background: #25d366;
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">🎓 Alumni Chatbot</div>
+    <div id="chat-box" class="chat-box"></div>
+    <div class="chat-input-container">
+        <input type="text" id="user-input" placeholder="Type a message..." autofocus>
+        <button onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script>
+function appendMessage(sender, message) {
+    let chatBox = document.getElementById("chat-box");
+    let msgDiv = document.createElement("div");
+    msgDiv.className = sender === "You" ? "message user" : "message bot";
+    msgDiv.innerText = message;
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function sendMessage() {
+    let input = document.getElementById("user-input");
+    let text = input.value.trim();
+    if (!text) return;
+    appendMessage("You", text);
+    input.value = "";
+
+    fetch("/get_response", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: text})
+    })
+    .then(res => res.json())
+    .then(data => {
+        appendMessage("Bot", data.reply);
+    });
+}
+</script>
+</body>
+</html>

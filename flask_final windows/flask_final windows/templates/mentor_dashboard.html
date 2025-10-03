@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Dashboard</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1B3B5F, #27496D);
+            font-family: 'Roboto', sans-serif;
+            color: #fff;
+        }
+        .navbar {
+            background-color: #1B3B5F;
+        }
+        .navbar a {
+            color: #FDF5E6 !important;
+        }
+        .dashboard-container {
+            background: rgba(255,255,255,0.95);
+            color: #000;
+            padding: 20px;
+            margin-top: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        h2 {
+            color: #1B3B5F;
+            font-weight: bold;
+        }
+        .btn-approve {
+            background-color: #28a745;
+            color: white;
+            border: none;
+        }
+        .btn-reject {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark shadow-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('login') }}">
+            Alumni Network
+            <img src="{{ url_for('static', filename='images/images.jpeg') }}" style="width: 50px; height: 50px; border-radius: 50%;">
+        </a>
+    </div>
+</nav>
+
+<div class="container dashboard-container">
+    <h2>Mentor Dashboard</h2>
+    {% if requests %}
+    <table class="table table-bordered mt-3">
+        <thead class="thead-dark">
+            <tr>
+                <th>Student Name</th>
+                <th>Email</th>
+                <th>Request Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for req in requests %}
+            <tr>
+                <td>{{ req.student_name }}</td>
+                <td>{{ req.student_email }}</td>
+                <td>{{ req.request_date }}</td>
+                <td>{{ req.status }}</td>
+                <td>
+                    {% if req.status == 'Pending' %}
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="request_id" value="{{ req.id }}">
+                        <input type="hidden" name="action" value="Approved">
+                        <button type="submit" class="btn btn-approve btn-sm">Approve</button>
+                    </form>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="request_id" value="{{ req.id }}">
+                        <input type="hidden" name="action" value="Rejected">
+                        <button type="submit" class="btn btn-reject btn-sm">Reject</button>
+                    </form>
+                    {% else %}
+                    <span class="badge badge-secondary">{{ req.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-center">No mentorship requests yet.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
